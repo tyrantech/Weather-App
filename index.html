@@ -1,0 +1,89 @@
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<title>Weather App</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-800 text-white flex flex-col items-center justify-center min-h-screen">
+
+  <!-- Search -->
+  <div class="flex gap-2 mb-6">
+    <input 
+      type="text" 
+      class="city-name px-4 py-2 rounded-lg text-black outline-none focus:ring-2 focus:ring-blue-500" 
+      id="city-name" 
+      placeholder="Enter City Name">
+    <button 
+      id="search" 
+      class="px-4 py-2 bg-blue-600 rounded-lg hover:bg-blue-700 transition">
+      Search
+    </button>
+  </div>
+
+  <!-- Output -->
+  <div id="output" class="w-full max-w-md p-6 rounded-xl shadow-lg bg-gray-900 text-center"></div>
+
+<script>
+const ndawo = document.getElementById("city-name");
+const output = document.getElementById("output");
+const searchBtn = document.getElementById("search");
+
+async function fetchWeather(){
+  try {
+    const search = ndawo.value.trim();
+    const apiKey = 'ef5dcc03baa58e87af9f3cb86b677d2a';
+    const endPoint = `https://api.openweathermap.org/data/2.5/weather?q=${search}&appid=${apiKey}`;
+
+    if(search === ""){
+      alert("Field cannot be empty");
+      return;
+    }
+
+    const data = await fetch(endPoint);
+    if(!data.ok){
+      alert("City not found!");
+      return;
+    }
+
+    const result = await data.json();
+    console.log(result);
+    getWeather(result);
+
+  } catch(e){
+    console.error(e);
+  }
+}
+
+function getWeather(res){
+  const { main, weather, wind, name } = res;
+  const tempC = (main.temp - 273.15).toFixed(1);
+  const feelsC = (main.feels_like - 273.15).toFixed(1);
+
+  const weatherMapped = weather.map(({ description, icon }) => `
+    <div class="flex flex-col items-center">
+      <img src="https://openweathermap.org/img/wn/${icon}@2x.png" alt="${description}">
+      <p class="capitalize">${description}</p>
+    </div>
+  `).join("");
+
+  output.innerHTML = `
+    <div class="bg-gray-700 p-6 rounded-xl space-y-4">
+      <h2 class="text-xl font-bold text-blue-400">${name}</h2>
+      ${weatherMapped}
+      <p><span class="font-bold">Temperature:</span> ${tempC}°C</p>
+      <p><span class="font-bold">Feels Like:</span> ${feelsC}°C</p>
+      <p><span class="font-bold">Humidity:</span> ${main.humidity}%</p>
+      <p><span class="font-bold">Wind Speed:</span> ${wind.speed} km/h</p>
+    </div>
+  `;
+}
+
+searchBtn.addEventListener("click", (e) => {
+  e.preventDefault();
+  fetchWeather();
+});
+</script>
+</body>
+</html>
+
